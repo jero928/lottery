@@ -44,6 +44,13 @@ def validate(rows,today=None):
 def fetch_official(root,old,clock,fetch=None):
     cutoff=clock.astimezone(TZ).date()-dt.timedelta(days=WINDOW_DAYS-1)
     start=cutoff.isoformat()[:7]
+    # Bootstrap a half-year history once, then fetch from the latest stored
+    # month onward. A failure in an already archived month must not block new
+    # results. Revisit pending manual entries so they still get reconciled.
+    if old and old[0]['date']<=cutoff.isoformat():
+        start=max(start,old[-1]['date'][:7])
+        pending=[r['date'][:7] for r in old if r.get('verificationStatus')=='user_provided_pending_official']
+        if pending:start=min(start,min(pending))
     y,m=map(int,start.split('-'));first=y*12+m-1
     last=clock.year*12+clock.month-1
     added=[]

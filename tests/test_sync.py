@@ -75,9 +75,41 @@ class SyncTests(unittest.TestCase):
             return json.dumps(dict(rtCode=0,content=dict(totalSize=len(rr),daily539Res=rr))).encode()
         with tempfile.TemporaryDirectory() as tmp:
             merged=fetch_official(Path(tmp),rows,clock,fixture)
-        self.assertEqual(requested[0],cutoff.isoformat()[:7])
+        self.assertEqual(requested[0],rows[-1]['date'][:7])
         self.assertEqual(requested[-1],'2026-11')
         self.assertEqual(len(merged),len(rows),'Archived older draws must not be deleted')
+
+    def test_incremental_fetch_reconciles_pending_and_catches_up(self):
+        from urllib.parse import urlparse,parse_qs
+        clock=dt.datetime(2026,12,3,9,tzinfo=TZ)
+        rows=copy.deepcopy([r for r in self.rows if r['date']<='2026-11-30'])
+        pending=next(r for r in rows if r['date'].startswith('2026-10'))
+        pending['verificationStatus']='user_provided_pending_official'
+        requested=[]
+        def fixture(url):
+            month=parse_qs(urlparse(url).query)['month'][0];requested.append(month)
+            self.assertGreaterEqual(month,'2026-10','Must not request archived summer months')
+            rr=[dict(lotteryDate=r['date'],period=r['period'],drawNumberSize=r['numbers']) for r in self.rows if r['date'].startswith(month)]
+            return json.dumps(dict(rtCode=0,content=dict(totalSize=len(rr),daily539Res=rr))).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            merged=fetch_official(Path(tmp),rows,clock,fixture)
+        self.assertEqual(requested,['2026-10','2026-11','2026-12'])
+        self.assertEqual(merged[-1]['period'],self.rows[-1]['period'])
+        reconciled=next(r for r in merged if r['period']==pending['period'])
+        self.assertEqual(reconciled['verificationStatus'],'official_confirmed')
+
+    def test_bootstrap_fetches_half_year_when_history_is_short(self):
+        from urllib.parse import urlparse,parse_qs
+        clock=dt.datetime(2026,12,3,9,tzinfo=TZ);requested=[]
+        def fixture(url):
+            month=parse_qs(urlparse(url).query)['month'][0];requested.append(month)
+            rr=[dict(lotteryDate=r['date'],period=r['period'],drawNumberSize=r['numbers']) for r in self.rows if r['date'].startswith(month)]
+            return json.dumps(dict(rtCode=0,content=dict(totalSize=len(rr),daily539Res=rr))).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            merged=fetch_official(Path(tmp),self.rows[-2:],clock,fixture)
+        self.assertEqual(requested[0],'2026-06')
+        self.assertEqual(requested[-1],'2026-12')
+        self.assertGreater(len(merged),2)
 
     def test_no_future_leakage(self):
         rows=copy.deepcopy(self.rows[:70]);x,y=features(rows);a=forecast(x,y,60)
