@@ -1439,3 +1439,4 @@
 {"at": "2026-12-03T20:56:53.396829+08:00", "event": "manual_draw_import", "period": "115000292", "numbers": [20, 22, 27, 33, 39]}
 {"at": "2026-12-03T20:56:53.681418+08:00", "event": "official_response", "month": "2026-12", "sha256": "16a6ad2f236098e43b766184aa182c3bd87dc83e31113db270545d3a6e863bee", "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?month=2026-12&pageNum=1&pageSize=50", "count": 2}
 {"at": "2026-12-03T20:56:54.046005+08:00", "event": "sync_success", "latest": "115000292", "added": 0, "prediction": "115000293"}
+{"at": "2026-12-03T20:57:31.383904+08:00", "event": "sync_failed", "detail": "Command '['curl', '--fail', '--silent', '--show-error', '--location', '--max-time', '30', 'https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?month=2026-12&pageNum=1&pageSize=50']' returned non-zero exit status 22."}
