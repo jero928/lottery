@@ -38,10 +38,9 @@ async function sync(){
  if(location.protocol==='file:'){status();return;}if(syncing)return;syncing=true;
  try{
   const sr=await fetch('./status.json?t='+Date.now(),{cache:'no-store'});if(!sr.ok)throw Error();const s=await sr.json();if(!['ok','error'].includes(s.state))throw Error();health(s);
-  if(s.state==='error'){status('同步失敗，保留目前開獎資料與預測');return;}
   if(s.snapshotId===window.LOTTERY_DATA.snapshotId){tick();return;}
   const r=await fetch('./data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(!valid(d)||d.snapshotId!==s.snapshotId||Date.parse(d.fetchedAt)<Date.parse(fetchedAt))throw Error();
-  window.LOTTERY_DATA=d;draws=d.draws;fetchedAt=d.fetchedAt;render();tick();status('資料版本已自動更新');
+  window.LOTTERY_DATA=d;draws=d.draws;fetchedAt=d.fetchedAt;render();tick();status(s.state==='error'?'已載入最新保存資料；官方自動抓取仍異常':'資料版本已自動更新');
  }catch{$('sync-health').textContent='目前無法確認線上同步狀態，保留目前資料。';$('sync-health').classList.add('warn');status('讀取更新失敗，保留目前資料');}finally{syncing=false;}
 }
 status();render();tick();sync();setInterval(tick,1000);setInterval(sync,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
