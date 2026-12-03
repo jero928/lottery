@@ -38,6 +38,20 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(settle(ledger,pubs,[actual],results),results)
         self.assertEqual(ledger,original)
 
+    def test_unconfirmed_publication_saves_hit_without_inflating_accuracy(self):
+        ledger=read(ROOT/'archive/predictions.json')
+        p=ledger[0];tail=p['tails'][0]
+        matching=next(n for n in range(1,40) if n%10==tail)
+        numbers=[matching]+[n for n in range(1,40) if n!=matching][:4]
+        actual=dict(period=p['period'],date=p['targetDate'],numbers=numbers)
+        original=copy.deepcopy(ledger)
+        results=settle(ledger,[],[actual],[])
+        self.assertTrue(results[0]['hit'])
+        self.assertFalse(results[0]['eligible'])
+        self.assertEqual(results[0]['reason'],'publication_unconfirmed')
+        self.assertEqual(settle(ledger,[],[actual],results),results)
+        self.assertEqual(ledger,original)
+
     def test_manual_draw_official_reconciliation(self):
         manual=dict(self.rows[-1],verificationStatus='user_provided_pending_official')
         official=dict(manual,source='official',rawSha256='test-hash',updatedAt='test')
