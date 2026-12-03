@@ -1445,3 +1445,4 @@
 {"at": "2026-12-03T21:04:05.671490+08:00", "event": "official_response", "month": "2026-12", "sha256": "16a6ad2f236098e43b766184aa182c3bd87dc83e31113db270545d3a6e863bee", "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?month=2026-12&pageNum=1&pageSize=50", "count": 2}
 {"at": "2026-12-03T21:04:05.679763+08:00", "event": "sync_success", "latest": "115000292", "added": 0, "prediction": "115000293"}
 {"at": "2026-12-03T21:04:48.842509+08:00", "event": "sync_failed", "detail": "Command '['curl', '--fail', '--silent', '--show-error', '--location', '--max-time', '30', 'https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?month=2026-12&pageNum=1&pageSize=50']' returned non-zero exit status 22."}
+{"at": "2026-12-03T21:07:18.428521+08:00", "event": "user_confirmed_publication", "period": "115000292", "predictionHash": "9c717ef846bbdc6149e62cdc324092543608f0e18554849d255ee2a3ffe2c6dd", "confirmedAt": "2026-12-03T21:07:18.427710+08:00"}

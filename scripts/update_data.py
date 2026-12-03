@@ -112,7 +112,7 @@ def build_bundle(rows,model,ledger,pubs,settlements,health):
     current=next((p for p in reversed(ledger) if p['afterPeriod']==rows[-1]['period']),None)
     if current:current=dict(current,baseline=any_theory(current['tails']))
     views=[dict(prediction=p,publication=by_pub.get(p['hash']),result=by_hash.get(p['hash'])) for p in ledger]
-    ai=dict(rule=RULE,prediction=current,liveSummary=dict(totalPredictions=len(pubs),settled=len(live),hits=hits,rate=hits/len(live) if live else None,pending=sum(v['publication'] is not None and v['result'] is None for v in views),excluded=sum(not r['eligible'] and r.get('reason')=='late_publication' for r in settlements)),backtest=model['backtest'],records=views,modelVersion=VERSION,historyCount=model['historyCount'],storedHistoryCount=len(rows),windowDays=WINDOW_DAYS)
+    ai=dict(rule=RULE,prediction=current,liveSummary=dict(totalPredictions=len(set(by_pub)|{r['predictionHash'] for r in live}),settled=len(live),hits=hits,rate=hits/len(live) if live else None,pending=sum(v['publication'] is not None and v['result'] is None for v in views),excluded=sum(not r['eligible'] and r.get('reason')=='late_publication' for r in settlements)),backtest=model['backtest'],records=views,modelVersion=VERSION,historyCount=model['historyCount'],storedHistoryCount=len(rows),windowDays=WINDOW_DAYS)
     data=dict(schemaVersion=3,fetchedAt=health.get('lastSuccessAt'),draws=list(reversed(rows)),ai=ai)
     data['snapshotId']=digest(data)
     return data

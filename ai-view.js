@@ -8,7 +8,7 @@ function records(){
  if(!current)return;
  const mode=el('record-type').value;
  const rows=mode==='backtest'?current.backtest.map(r=>({...r,modelVersion:r.modelVersion,phase:'歷史模擬',eligible:true})):
- current.records.map(v=>({date:v.result?.date||v.prediction.targetDate,period:v.prediction.period,tails:v.prediction.tails,numbers:v.result?.numbers||[],hit:v.result?.hit,eligible:v.result?.eligible,generatedAt:v.prediction.generatedAt,publishedAt:v.publication?.publishedAt,modelVersion:v.prediction.modelVersion,phase:v.publication?'實際發布':v.result?'發布未確認':'待部署確認'}));
+ current.records.map(v=>({date:v.result?.date||v.prediction.targetDate,period:v.prediction.period,tails:v.prediction.tails,numbers:v.result?.numbers||[],hit:v.result?.hit,eligible:v.result?.eligible,generatedAt:v.prediction.generatedAt,publishedAt:v.publication?.publishedAt,modelVersion:v.prediction.modelVersion,phase:v.result?.reason==='user_confirmed_publication'?'使用者確認發布':v.publication?'實際發布':v.result?'發布未確認':'待部署確認'}));
  if(mode!=='backtest'){
    const drawsByPeriod=new Map((window.LOTTERY_DATA.draws||[]).map(d=>[d.period,d]));
    for(const row of rows){
