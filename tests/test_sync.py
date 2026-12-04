@@ -103,12 +103,12 @@ class SyncTests(unittest.TestCase):
         def fixture(url):
             month=parse_qs(urlparse(url).query)['month'][0];requested.append(month)
             self.assertGreaterEqual(month,'2026-10','Must not request archived summer months')
-            rr=[dict(lotteryDate=r['date'],period=r['period'],drawNumberSize=r['numbers']) for r in self.rows if r['date'].startswith(month)]
+            rr=[dict(lotteryDate=r['date'],period=r['period'],drawNumberSize=r['numbers']) for r in self.rows if r['date'].startswith(month) and r['date']<=clock.date().isoformat()]
             return json.dumps(dict(rtCode=0,content=dict(totalSize=len(rr),daily539Res=rr))).encode()
         with tempfile.TemporaryDirectory() as tmp:
             merged=fetch_official(Path(tmp),rows,clock,fixture)
         self.assertEqual(requested,['2026-10','2026-11','2026-12'])
-        self.assertEqual(merged[-1]['period'],self.rows[-1]['period'])
+        self.assertEqual(merged[-1]['period'],[r for r in self.rows if r['date']<=clock.date().isoformat()][-1]['period'])
         reconciled=next(r for r in merged if r['period']==pending['period'])
         self.assertEqual(reconciled['verificationStatus'],'official_confirmed')
 
@@ -117,10 +117,10 @@ class SyncTests(unittest.TestCase):
         clock=dt.datetime(2026,12,3,9,tzinfo=TZ);requested=[]
         def fixture(url):
             month=parse_qs(urlparse(url).query)['month'][0];requested.append(month)
-            rr=[dict(lotteryDate=r['date'],period=r['period'],drawNumberSize=r['numbers']) for r in self.rows if r['date'].startswith(month)]
+            rr=[dict(lotteryDate=r['date'],period=r['period'],drawNumberSize=r['numbers']) for r in self.rows if r['date'].startswith(month) and r['date']<=clock.date().isoformat()]
             return json.dumps(dict(rtCode=0,content=dict(totalSize=len(rr),daily539Res=rr))).encode()
         with tempfile.TemporaryDirectory() as tmp:
-            merged=fetch_official(Path(tmp),self.rows[-2:],clock,fixture)
+            merged=fetch_official(Path(tmp),[r for r in self.rows if r['date']<=clock.date().isoformat()][-2:],clock,fixture)
         self.assertEqual(requested[0],'2026-06')
         self.assertEqual(requested[-1],'2026-12')
         self.assertGreater(len(merged),2)
