@@ -41,7 +41,12 @@ jobs:
       - name: Fetch official results and update model
         id: update
         continue-on-error: true
-        run: python scripts/update_data.py
+        run: |
+          if [ "${{ vars.DATA_SYNC_MODE }}" = "local" ]; then
+            echo "Official data is fetched by the local scheduled worker; deploying saved snapshot."
+          else
+            python scripts/update_data.py
+          fi
       - name: Commit source history and atomic snapshot
         run: |
           git config user.name 'github-actions[bot]'

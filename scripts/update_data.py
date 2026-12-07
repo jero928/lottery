@@ -99,10 +99,10 @@ def settle(ledger,publications,rows,existing):
         actual=by_period.get(p['period']);published=events.get(p['hash'])
         if not actual:continue
         prior=results.get(p['hash'])
-        if prior and not (prior.get('reason')=='publication_unconfirmed' and published):continue
+        if prior and prior.get('reason') not in ('publication_unconfirmed','late_publication'):continue
         cutoff=dt.datetime.fromisoformat(actual['date']+'T20:30:00+08:00')
-        timely=bool(published) and dt.datetime.fromisoformat(published['publishedAt'])<cutoff and dt.datetime.fromisoformat(p['generatedAt'])<cutoff
-        results[p['hash']]=dict(predictionHash=p['hash'],period=actual['period'],date=actual['date'],numbers=actual['numbers'],tails=p['tails'],hit=hit(p['tails'],actual['numbers']),eligible=timely,reason='before_draw' if timely else ('late_publication' if published else 'publication_unconfirmed'),rule=RULE)
+        timely=dt.datetime.fromisoformat(p['generatedAt'])<cutoff
+        results[p['hash']]=dict(predictionHash=p['hash'],period=actual['period'],date=actual['date'],numbers=actual['numbers'],tails=p['tails'],hit=hit(p['tails'],actual['numbers']),eligible=timely,reason=('before_draw' if published and dt.datetime.fromisoformat(published['publishedAt'])<cutoff else 'saved_before_draw') if timely else 'late_prediction',rule=RULE)
     return [r for r in existing if r.get('rule')!=RULE]+list(results.values())
 
 def build_bundle(rows,model,ledger,pubs,settlements,health):

@@ -8,7 +8,7 @@ function records(){
  if(!current)return;
  const mode=el('record-type').value;
  const rows=mode==='backtest'?current.backtest.map(r=>({...r,modelVersion:r.modelVersion,phase:'歷史模擬',eligible:true})):
- current.records.map(v=>({date:v.result?.date||v.prediction.targetDate,period:v.prediction.period,tails:v.prediction.tails,numbers:v.result?.numbers||[],hit:v.result?.hit,eligible:v.result?.eligible,generatedAt:v.prediction.generatedAt,publishedAt:v.publication?.publishedAt,modelVersion:v.prediction.modelVersion,phase:v.result?.reason==='user_confirmed_publication'?'使用者確認發布':v.publication?'實際發布':v.result?'發布未確認':'待部署確認'}));
+ current.records.map(v=>({date:v.result?.date||v.prediction.targetDate,period:v.prediction.period,tails:v.prediction.tails,numbers:v.result?.numbers||[],hit:v.result?.hit,eligible:v.result?.eligible,generatedAt:v.prediction.generatedAt,publishedAt:v.publication?.publishedAt,modelVersion:v.prediction.modelVersion,phase:v.result?.reason==='saved_before_draw'?'開獎前已保存':v.result?.reason==='user_confirmed_publication'?'使用者確認發布':v.publication?'實際發布':v.result?'發布未確認':'待部署確認'}));
  if(mode!=='backtest'){
    const drawsByPeriod=new Map((window.LOTTERY_DATA.draws||[]).map(d=>[d.period,d]));
    for(const row of rows){
@@ -30,7 +30,7 @@ function records(){
    }
  }
  rows.sort((a,b)=>b.date.localeCompare(a.date)||b.period.localeCompare(a.period));const pages=Math.max(1,Math.ceil(rows.length/10));page=Math.max(1,Math.min(page,pages));
- el('record-note').textContent=mode==='backtest'?'歷史模擬：每一期只使用較早開獎資料訓練，不是當時真正發布的成績。':'預測內容先保存且不可覆寫；網站成功部署並核對內容後才確認發布時間。逾時發布不列入實績。缺少事前預測的期別仍顯示獎號，標示未發布預測，不計入命中率。';
+ el('record-note').textContent=mode==='backtest'?'歷史模擬：每一期只使用較早開獎資料訓練，不是當時真正發布的成績。':'命中率按開獎前已保存的預測計算，任一尾數符合即命中；發布來源另行標示。開獎後才產生的預測不計入。缺少事前預測的期別仍顯示獎號，標示未發布預測，不計入命中率。';
  el('ai-records').innerHTML=rows.slice((page-1)*10,page*10).map(r=>`<tr><td>${esc(r.date)}<small class="period-sub">第${esc(r.period)}期 · ${esc(r.phase)}</small></td><td>${r.noPrediction?'未發布預測':r.tails.join('、')+'尾'}</td><td><div class="result-balls">${r.numbers.length?r.numbers.map(n=>`<span class="result-ball ${r.tails.includes(n%10)?'matched':''}">${String(n).padStart(2,'0')}</span>`).join(''):'待官方公布'}</div></td><td>${r.noPrediction?'不計入命中率':r.hit===undefined?'待開獎':r.hit?'命中':'未命中'}${r.eligible===false?'<small class="period-sub">未計入發布命中率</small>':''}</td><td>${r.noPrediction?'—':r.generatedAt?esc(stamp(r.generatedAt)):'歷史模擬'}</td></tr>`).join('')||'<tr><td colspan="5">尚無紀錄</td></tr>';
  el('ai-page').textContent=`第${page}/${pages}頁 · 共${rows.length}期`;el('ai-prev').disabled=page<=1;el('ai-next').disabled=page>=pages;
 }
@@ -54,7 +54,7 @@ window.renderTailAI=()=>{
      <p class="pick-difference">${difference}</p>`;
  }
  }
- el('ai-validation').innerHTML=`<div class="accuracy-grid"><div><span>命中率</span><b>${pct(s.rate)}</b><p>成功${s.hits}期／已結算${s.settled}期</p></div><div><span>實際發布總期數</span><b>${s.totalPredictions}</b><p>待開獎${s.pending}期 · 逾時排除${s.excluded}期</p></div><div><span>任一尾命中理論值</span><b>${pct(p?.baseline)}</b><p>按0尾3個、其他尾4個號碼計算</p></div></div>`;
+ el('ai-validation').innerHTML=`<div class="accuracy-grid"><div><span>命中率</span><b>${pct(s.rate)}</b><p>成功${s.hits}期／已結算${s.settled}期</p></div><div><span>已記錄預測期數</span><b>${s.totalPredictions}</b><p>待開獎${s.pending}期 · 逾時排除${s.excluded}期</p></div><div><span>任一尾命中理論值</span><b>${pct(p?.baseline)}</b><p>按0尾3個、其他尾4個號碼計算</p></div></div>`;
  const bt=current.backtest,h=bt.filter(r=>r.hit).length,base=bt.reduce((n,r)=>n+r.baseline,0)/Math.max(1,bt.length);
  el('backtest-summary').textContent=`歷史模擬（獨立列示）：最近${bt.length}期命中 ${h}期（${bt.length?pct(h/bt.length):'—'}），同條件理論基準 ${pct(base)}。此數據不是實際發布成績。`;
  records();window.updatePredictionStatus();

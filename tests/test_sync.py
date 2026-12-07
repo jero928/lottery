@@ -38,7 +38,7 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(settle(ledger,pubs,[actual],results),results)
         self.assertEqual(ledger,original)
 
-    def test_unconfirmed_publication_saves_hit_without_inflating_accuracy(self):
+    def test_saved_before_draw_counts_without_publication_confirmation(self):
         ledger=read(ROOT/'archive/predictions.json')
         p=ledger[0];tail=p['tails'][0]
         matching=next(n for n in range(1,40) if n%10==tail)
@@ -47,8 +47,8 @@ class SyncTests(unittest.TestCase):
         original=copy.deepcopy(ledger)
         results=settle(ledger,[],[actual],[])
         self.assertTrue(results[0]['hit'])
-        self.assertFalse(results[0]['eligible'])
-        self.assertEqual(results[0]['reason'],'publication_unconfirmed')
+        self.assertTrue(results[0]['eligible'])
+        self.assertEqual(results[0]['reason'],'saved_before_draw')
         self.assertEqual(settle(ledger,[],[actual],results),results)
         self.assertEqual(ledger,original)
 
@@ -155,14 +155,14 @@ class SyncTests(unittest.TestCase):
             self.assertEqual((root/'data.json').read_bytes(),prior)
             self.assertEqual(read(root/'status.json')['lastSuccessAt'],success)
 
-    def test_late_publication_excluded_and_ledger_tamper_rejected(self):
+    def test_late_publication_counts_saved_prediction_and_rejects_tampering(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);rows=self.rows[:61];day=dt.date.fromisoformat(rows[60]['date']);clock=dt.datetime.combine(day,dt.time(18),TZ)
             write(root/'data.json',dict(draws=rows[:60],fetchedAt=clock.isoformat()))
             with patch('update_data.fetch_official',return_value=rows[:60]):self.assertTrue(run(root,clock=clock))
             confirm(root,clock=clock.replace(hour=21))
             results=settle(read(root/'archive/predictions.json'),read(root/'archive/publications.json'),rows,[])
-            self.assertFalse(results[0]['eligible'])
+            self.assertTrue(results[0]['eligible'])
             ledger=read(root/'archive/predictions.json');ledger[0]['tails']=[0,1]
             with self.assertRaises(ValueError):verify_ledger(ledger)
 
