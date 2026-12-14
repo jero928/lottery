@@ -1507,3 +1507,6 @@
 {"at": "2026-12-13T12:00:10.409855+08:00", "event": "sync_success", "latest": "115000300", "added": 0, "prediction": "115000301"}
 {"at": "2026-12-14T12:00:10.044832+08:00", "event": "official_response", "month": "2026-12", "sha256": "9d78ce5b01030baa0207aa66e93c0bf55d6544561e4812572201754248254d46", "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?month=2026-12&pageNum=1&pageSize=50", "count": 11}
 {"at": "2026-12-14T12:00:10.994565+08:00", "event": "sync_success", "latest": "115000300", "added": 0, "prediction": "115000301"}
+{"at": "2026-12-14T21:30:33.149229+08:00", "event": "manual_draw_import", "period": "115000301", "numbers": [2, 5, 10, 25, 39]}
+{"at": "2026-12-14T21:30:33.490727+08:00", "event": "official_response", "month": "2026-12", "sha256": "9d78ce5b01030baa0207aa66e93c0bf55d6544561e4812572201754248254d46", "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?month=2026-12&pageNum=1&pageSize=50", "count": 11}
+{"at": "2026-12-14T21:30:34.370247+08:00", "event": "sync_success", "latest": "115000301", "added": 0, "prediction": "115000302"}
